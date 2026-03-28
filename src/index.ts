@@ -46,12 +46,8 @@ wss.on('connection', (ws, req) => {
   const url    = new URL(req.url!, `http://${req.headers.host}`);
   const token  = url.searchParams.get('token');
 
-  // Перевірка токена Google або JWT
   let userId = 'anonymous';
   try {
-    // якщо ти валідуєш власний JWT:
-    // const payload = jwt.verify(token!, process.env.JWT_SECRET!) as any;
-    // userId = payload.sub;
     userId = token ? 'verified-user' : 'anonymous';
   } catch {
     ws.close(4001, 'Unauthorized');
@@ -61,7 +57,6 @@ wss.on('connection', (ws, req) => {
   clients.set(ws, { userId });
   console.log(`[WS] connected: ${userId}`);
 
-  // Ping / Pong — Render не має таймауту, але краще тримати з'єднання живим
   const pingInterval = setInterval(() => {
     if (ws.readyState === WebSocket.OPEN) ws.ping();
   }, 25000);
@@ -83,11 +78,8 @@ wss.on('connection', (ws, req) => {
         break;
 
       case 'user:typing':
-        // розіслати всім крім відправника
         broadcast({ type: 'user:typing', payload: { userId, ...msg.payload as object } }, ws);
         break;
-
-      // додавай свої події тут
     }
   });
 
